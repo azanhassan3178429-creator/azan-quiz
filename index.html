@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZAN QUIZ</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#050505;color:white;
+ font-family:Arial,sans-serif;display:flex;align-items:center;
+ justify-content:center;overflow-x:hidden;
+}
+
+/* AUTOMATIC ROYAL INTRO */
+#introScreen{
+ position:fixed;inset:0;z-index:9999;
+ background:radial-gradient(circle at center,#38260b 0%,#100c05 45%,#000 100%);
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;text-align:center;
+}
+
+/* GOLDEN LIGHT FROM ABOVE */
+.topGoldenLight{
+ position:absolute;
+ top:-25%;
+ left:50%;
+ transform:translateX(-50%);
+ width:90vw;
+ height:110vh;
+ pointer-events:none;
+ z-index:1;
+ background:conic-gradient(
+  from 180deg at 50% 0%,
+  transparent 0deg,
+  #ffd76a08 15deg,
+  #ffdf8330 28deg,
+  #fff0a855 30deg,
+  #ffdf8330 32deg,
+  #ffd76a08 45deg,
+  transparent 60deg
+ );
+ filter:blur(12px);
+ opacity:.9;
+ animation:goldenLightMove 3s ease-in-out infinite alternate;
+}
+.topGoldenLight:after{
+ content:"";
+ position:absolute;
+ top:0;left:50%;
+ transform:translateX(-50%);
+ width:25%;
+ height:100%;
+ background:linear-gradient(to bottom,#fff2bd66,transparent);
+ filter:blur(30px);
+}
+@keyframes goldenLightMove{
+ from{transform:translateX(-50%) rotate(-8deg);opacity:.45}
+ to{transform:translateX(-50%) rotate(8deg);opacity:1}
+}
+
+.introGlow{
+ position:absolute;width:70vw;height:70vw;max-width:600px;max-height:600px;
+ border-radius:50%;
+ background:radial-gradient(circle,#d69d3028,transparent 70%);
+ animation:introGlow 2s infinite alternate;
+}
+@keyframes introGlow{
+ from{transform:scale(.7);opacity:.4}
+ to{transform:scale(1.3);opacity:1}
+}
+.introParticles{
+ position:absolute;inset:0;pointer-events:none;
+ background-image:
+ radial-gradient(circle,#ffdf83 1px,transparent 2px),
+ radial-gradient(circle,#d99d31 1px,transparent 2px),
+ radial-gradient(circle,#fff0bd 1px,transparent 2px);
+ background-size:100px 100px,150px 150px,210px 210px;
+ background-position:0 0,40px 70px,90px 30px;
+ animation:particleMove 5s linear infinite;
+ opacity:.7;
+}
+@keyframes particleMove{
+ from{transform:translateY(0)}
+ to{transform:translateY(-100px)}
+}
+.introContent{
+ position:relative;z-index:2;width:92%;max-width:700px;
+}
+.introScene{
+ position:absolute;inset:0;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ opacity:0;visibility:hidden;
+}
+.introScene.active{visibility:visible;animation:sceneReveal 1.5s ease both}
+@keyframes sceneReveal{
+ 0%{opacity:0;transform:scale(.5) translateY(35px);filter:blur(12px)}
+ 35%{opacity:1;filter:blur(0)}
+ 75%{opacity:1;transform:scale(1.06)}
+ 100%{opacity:1;transform:scale(1)}
+}
+.introIcon{
+ font-size:clamp(65px,15vw,115px);
+ filter:drop-shadow(0 0 20px #e6b94e);
+ animation:iconFloat 1.5s infinite alternate;
+}
+@keyframes iconFloat{
+ from{transform:translateY(8px) rotate(-4deg)}
+ to{transform:translateY(-12px) rotate(4deg)}
+}
+.introHeading{
+ color:#ffdf83;font-size:clamp(25px,6vw,48px);
+ font-weight:1000;letter-spacing:4px;
+ text-shadow:0 0 12px #dca638,0 0 35px #dca638;
+ margin:20px 0 10px;
+}
+.introSub{
+ color:#f4dfb0;font-size:clamp(12px,3vw,17px);
+ letter-spacing:3px;
+}
+.crown{
+ font-size:clamp(75px,18vw,135px);
+ filter:drop-shadow(0 0 25px #ffcf55);
+ animation:crownReveal 1.5s ease both;
+}
+@keyframes crownReveal{
+ from{transform:translateY(-100px) scale(.3) rotate(-25deg);opacity:0}
+ to{transform:translateY(0) scale(1) rotate(0);opacity:1}
+}
+.trophy{
+ font-size:clamp(80px,19vw,140px);
+ filter:drop-shadow(0 0 25px #ffd75e);
+ animation:trophyPop 1.4s ease both;
+}
+@keyframes trophyPop{
+ 0%{transform:scale(.1) rotate(-25deg);opacity:0}
+ 65%{transform:scale(1.25) rotate(8deg);opacity:1}
+ 100%{transform:scale(1) rotate(0)}
+}
+.countNumber{
+ font-size:clamp(90px,22vw,160px);
+ font-weight:1000;color:#ffe49a;
+ text-shadow:0 0 20px #ffbd36,0 0 60px #e2a52d;
+ animation:numberPop .85s ease both;
+}
+@keyframes numberPop{
+ from{transform:scale(2.5);opacity:0;filter:blur(15px)}
+ to{transform:scale(1);opacity:1;filter:blur(0)}
+}
+.introLogo{
+ font-size:clamp(38px,10vw,75px);
+ font-weight:1000;letter-spacing:5px;color:#ffdc79;
+ text-shadow:0 0 15px #ffd45c,0 0 40px #d59a29,0 0 80px #d59a29;
+ animation:logoReveal 1.5s ease both;
+}
+@keyframes logoReveal{
+ 0%{opacity:0;transform:scale(.2) rotateX(90deg);filter:blur(15px)}
+ 60%{opacity:1;transform:scale(1.2) rotateX(0);filter:blur(0)}
+ 100%{transform:scale(1)}
+}
+.introLine{
+ width:min(75%,400px);height:3px;margin:22px auto;
+ background:linear-gradient(90deg,transparent,#d49b2e,#fff0ae,#d49b2e,transparent);
+ box-shadow:0 0 18px #ffda70;
+ animation:lineGrow 1.3s ease both;
+}
+@keyframes lineGrow{
+ from{width:0;opacity:0}
+ to{width:min(75%,400px);opacity:1}
+}
+#introScreen.hideIntro{
+ animation:introDisappear 1s ease forwards;
+}
+@keyframes introDisappear{
+ to{opacity:0;visibility:hidden;transform:scale(1.15)}
+}
+
+/* WEBSITE BACKGROUND */
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 50% 15%,#8a641e55,transparent 45%),radial-gradient(circle at 10% 90%,#51350b33,transparent 35%);
+ animation:bgGlow 5s infinite alternate;
+}
+@keyframes bgGlow{from{opacity:.5}to{opacity:1}}
+
+.app{
+ width:min(94%,680px);padding:25px 20px;position:relative;
+ border:1px solid #c79a36;border-radius:22px;
+ background:linear-gradient(145deg,#211908,#090909 65%);
+ box-shadow:0 0 25px #c99b3044,0 0 70px #c99b3018;
+ text-align:center;overflow:hidden;
+ opacity:0;visibility:hidden;
+ transform:translateY(25px) scale(.95);
+ transition:opacity 1s ease,transform 1s ease;
+}
+.app.websiteVisible{
+ opacity:1;visibility:visible;
+ transform:translateY(0) scale(1);
+}
+.app:before{
+ content:"";position:absolute;inset:-100%;
+ background:linear-gradient(110deg,transparent 43%,#ffdb7330 50%,transparent 57%);
+ animation:shine 7s linear infinite;pointer-events:none;
+}
+@keyframes shine{from{transform:translateX(-50%)}to{transform:translateX(50%)}}
+
+.logo{
+ color:#e8bd55;font-size:clamp(27px,6vw,42px);
+ font-weight:1000;letter-spacing:5px;
+ text-shadow:0 0 10px #d9a83b,0 0 30px #d9a83b;
+ animation:logoPulse 2s infinite alternate;
+}
+@keyframes logoPulse{
+ from{text-shadow:0 0 8px #d9a83b}
+ to{text-shadow:0 0 15px #ffe49a,0 0 40px #d9a83b}
+}
+.subtitle{color:#c5b58e;letter-spacing:3px;font-size:11px;margin-top:7px}
+.line{
+ height:2px;background:linear-gradient(90deg,transparent,#d6a83c,#fff0b0,#d6a83c,transparent);
+ margin:20px 0;box-shadow:0 0 12px #d6a83c;
+}
+#quizScreen{display:none}
+.toprow{display:flex;justify-content:space-between;color:#f1d58d;font-size:13px;font-weight:bold}
+.progress{
+ height:9px;background:#302719;border-radius:20px;margin:15px 0 25px;
+ overflow:hidden;border:1px solid #70501a;
+}
+#bar{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#a87921,#fff0a8,#ffe18b);
+ transition:width .6s ease;box-shadow:0 0 15px #ffda70;
+}
+#question{
+ font-size:clamp(19px,4vw,26px);line-height:1.4;color:#ffe2a0;
+ min-height:75px;margin:20px 0;font-weight:900;
+ text-shadow:0 0 15px #a8792144;
+}
+#questionStage{position:relative;transform-style:preserve-3d}
+#questionStage.enter{animation:megaEnter .8s cubic-bezier(.15,.85,.25,1) both}
+#questionStage.exit{animation:megaExit .48s cubic-bezier(.6,0,.8,.2) both}
+@keyframes megaEnter{
+ 0%{opacity:0;transform:perspective(900px) translateX(180px) rotateY(-35deg) scale(.65);filter:blur(12px) brightness(2)}
+ 55%{opacity:1;transform:perspective(900px) translateX(-15px) rotateY(8deg) scale(1.06);filter:blur(0) brightness(1.7)}
+ 75%{transform:perspective(900px) translateX(5px) rotateY(-3deg) scale(.98)}
+ 100%{opacity:1;transform:perspective(900px) translateX(0) rotateY(0) scale(1);filter:blur(0) brightness(1)}
+}
+@keyframes megaExit{
+ 0%{opacity:1;transform:perspective(900px) translateX(0) rotateY(0) scale(1);filter:blur(0)}
+ 100%{opacity:0;transform:perspective(900px) translateX(-180px) rotateY(35deg) scale(.65);filter:blur(12px) brightness(2)}
+}
+#flash{
+ position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle,#ffe9a0aa,transparent 65%);
+ opacity:0;z-index:5;
+}
+#flash.burst{animation:flashBurst .65s ease-out}
+@keyframes flashBurst{
+ 0%{opacity:0;transform:scale(.2)}
+ 30%{opacity:1;transform:scale(1.5)}
+ 100%{opacity:0;transform:scale(2.5)}
+}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option{
+ min-height:65px;padding:13px 10px;border-radius:12px;
+ border:1px solid #8a682b;background:linear-gradient(145deg,#211b10,#100e09);
+ color:#fff;font-size:15px;font-weight:bold;cursor:pointer;
+ transition:.25s;box-shadow:0 4px 12px #0008;
+}
+.option:hover:not(:disabled){
+ background:linear-gradient(145deg,#5a4015,#241a09);
+ border-color:#ffdc79;transform:translateY(-5px) scale(1.025);
+ box-shadow:0 0 20px #d6a83c66;
+}
+.option:disabled{cursor:default;opacity:.9}
+.option.correct{
+ background:linear-gradient(145deg,#125b2d,#092416);
+ border:2px solid #38ff88;color:#aaffc5;
+ box-shadow:0 0 25px #25ff7655;animation:correctPulse .7s ease;
+}
+.option.wrong{
+ background:linear-gradient(145deg,#711515,#300909);
+ border:2px solid #ff5555;color:#ffaaaa;animation:wrongShake .45s ease;
+}
+@keyframes correctPulse{
+ 0%{transform:scale(.9)}60%{transform:scale(1.07)}100%{transform:scale(1)}
+}
+@keyframes wrongShake{
+ 0%,100%{transform:translateX(0)}
+ 20%{transform:translateX(-9px)}
+ 40%{transform:translateX(9px)}
+ 60%{transform:translateX(-7px)}
+ 80%{transform:translateX(7px)}
+}
+.option.optionEnter{animation:optionCome .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes optionCome{
+ from{opacity:0;transform:translateY(35px) scale(.75);filter:blur(5px)}
+ to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+#feedback{
+ min-height:65px;margin:20px 0 10px;
+ font-size:30px;font-weight:1000;letter-spacing:4px;
+}
+.trueAnim{
+ color:#51ff91;text-shadow:0 0 15px #51ff91,0 0 35px #19d95c;
+ animation:trueExplosion .7s ease;
+}
+.falseAnim{
+ color:#ff6262;text-shadow:0 0 15px #ff3333,0 0 30px #ff0000;
+ animation:wrongShake .5s ease;
+}
+@keyframes trueExplosion{
+ 0%{transform:scale(.1) rotate(-15deg);opacity:0}
+ 60%{transform:scale(1.4) rotate(5deg);opacity:1}
+ 100%{transform:scale(1) rotate(0)}
+}
+.small{color:#a99a7b;font-size:12px;margin-top:18px}
+#resultScreen{
+ display:none;padding:25px 5px;animation:resultEnter .9s ease both;
+}
+@keyframes resultEnter{
+ from{opacity:0;transform:scale(.5) rotateX(35deg);filter:blur(10px)}
+ to{opacity:1;transform:scale(1) rotateX(0);filter:blur(0)}
+}
+.score{
+ font-size:clamp(45px,12vw,65px);font-weight:1000;color:#ffda78;
+ text-shadow:0 0 20px #d49b2d,0 0 45px #d49b2d;
+ animation:scorePulse 1.3s infinite alternate;
+}
+@keyframes scorePulse{from{transform:scale(.95)}to{transform:scale(1.1)}}
+.resultText{font-size:19px;color:#e8d5a8;line-height:1.6}
+#thanksScreen{
+ display:none;min-height:350px;position:relative;padding:50px 5px;
+ animation:resultEnter 1s ease both;
+}
+.thanks{
+ font-size:clamp(36px,9vw,65px);font-weight:1000;color:#ffdc78;
+ text-shadow:0 0 15px #e4a832,0 0 40px #e4a832,0 0 70px #ffcf4a;
+ animation:thankYou .8s infinite alternate;
+}
+.thanksSub{
+ font-size:clamp(14px,4vw,19px);color:#fff0c7;margin-top:20px;
+ animation:fade 1.5s infinite alternate;
+}
+@keyframes thankYou{
+ from{transform:scale(.88) rotate(-2deg);opacity:.7}
+ to{transform:scale(1.12) rotate(2deg);opacity:1}
+}
+@keyframes fade{from{opacity:.35}to{opacity:1}}
+.spark{
+ position:absolute;width:7px;height:7px;border-radius:50%;
+ background:#ffda70;box-shadow:0 0 14px #ffd45e,0 0 25px #ffb700;
+ animation:float 3s infinite ease-in-out;pointer-events:none;
+}
+@keyframes float{
+ 0%,100%{transform:translateY(0) scale(.5);opacity:.2}
+ 50%{transform:translateY(-100px) scale(2);opacity:1}
+}
+.firework{
+ position:absolute;width:5px;height:5px;border-radius:50%;
+ background:#ffe08a;box-shadow:0 0 15px #ffdf70;
+ animation:firework 1.8s infinite ease-out;
+}
+@keyframes firework{
+ 0%{transform:scale(.1);opacity:0}
+ 25%{transform:scale(1.5);opacity:1}
+ 100%{transform:scale(8);opacity:0}
+}
+@media(max-width:430px){
+ .app{padding:20px 13px}
+ .options{grid-template-columns:1fr}
+ .option{min-height:55px}
+}
+@media(prefers-reduced-motion:reduce){
+ .introParticles,.topGoldenLight{animation:none}
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUTOMATIC ROYAL INTRO -->
+<div id="introScreen">
+ <div class="introGlow"></div>
+ <div class="topGoldenLight"></div>
+ <div class="introParticles"></div>
+
+ <div class="introContent">
+
+  <div class="introScene" id="scene1">
+   <div class="introIcon">✨</div>
+   <div class="introHeading">ROYAL GOLD</div>
+   <div class="introLine"></div>
+   <div class="introSub">A ROYAL EXPERIENCE BEGINS</div>
+  </div>
+
+  <div class="introScene" id="scene2">
+   <div class="crown">👑</div>
+   <div class="introHeading">KING AZAN</div>
+   <div class="introSub">THE ROYAL CHALLENGE</div>
+  </div>
+
+  <div class="introScene" id="scene3">
+   <div class="trophy">🏆</div>
+   <div class="introHeading">CHAMPION STAGE</div>
+   <div class="introSub">ARE YOU READY TO WIN?</div>
+  </div>
+
+  <div class="introScene" id="scene4">
+   <div class="introSub">GET READY</div>
+   <div class="countNumber" id="countNumber">3</div>
+   <div class="introSub">THE CHALLENGE STARTS NOW</div>
+  </div>
+
+  <div class="introScene" id="scene5">
+   <div class="introLogo">AZAN QUIZ</div>
+   <div class="introLine"></div>
+   <div class="introSub">THE ULTIMATE QUIZ CHALLENGE</div>
+   <div style="font-size:45px;margin-top:25px">👑 🏆 ✨</div>
+  </div>
+
+ </div>
+</div>
+
+<div class="app" id="mainWebsite">
+
+ <div class="logo">AZAN QUIZ</div>
+ <div class="subtitle">THE ULTIMATE QUIZ CHALLENGE</div>
+ <div class="line"></div>
+
+ <!-- QUIZ NOW STARTS AUTOMATICALLY -->
+ <section id="quizScreen">
+  <div class="toprow">
+   <span id="questionNo">QUESTION 1 / 20</span>
+   <span id="scoreNow">SCORE: 0</span>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="questionStage">
+   <div id="flash"></div>
+   <div id="question"></div>
+   <div class="options" id="options"></div>
+   <div id="feedback"></div>
+  </div>
+  <div class="small">AZAN QUIZ • THINK CAREFULLY!</div>
+ </section>
+
+ <section id="resultScreen">
+  <div style="font-size:60px">🏆</div>
+  <h2 style="color:#ffdc83">QUIZ COMPLETED!</h2>
+  <div class="score" id="finalScore">0 / 20</div>
+  <p class="resultText" id="resultMessage"></p>
+  <button class="goldBtn" onclick="showThanks()">FINISH</button>
+ </section>
+
+ <section id="thanksScreen">
+  <div class="spark" style="left:12%;top:20%"></div>
+  <div class="spark" style="left:82%;top:15%;animation-delay:.8s"></div>
+  <div class="spark" style="left:25%;top:80%;animation-delay:1.2s"></div>
+  <div class="spark" style="left:75%;top:75%;animation-delay:.5s"></div>
+  <div class="spark" style="left:50%;top:10%;animation-delay:1.5s"></div>
+  <div class="firework" style="left:20%;top:30%"></div>
+  <div class="firework" style="left:80%;top:35%;animation-delay:.6s"></div>
+  <div class="firework" style="left:50%;top:65%;animation-delay:1s"></div>
+  <div style="font-size:65px;margin-bottom:20px">✨🏆✨</div>
+  <div class="thanks">SHUKRIYA!</div>
+  <div class="thanksSub">AZAN QUIZ KHELNE KA BOHAT SHUKRIYA</div>
+  <div style="color:#d8b967;margin-top:35px;letter-spacing:3px">MADE FOR AZAN</div>
+ </section>
+
+</div>
+
+<script>
+const questions = [
+ {q:"SAHAB AZAN KO KONSA DESERT PASAND HE?",o:["Gulab Jamun","Lab-e-Shireen","Kheer","Ice Cream"],a:1},
+ {q:"SAHAB AZAN KO KONSA VEHICLE PASAND HE?",o:["Lamborghini Aventador","Range Rover","Electric Scooty","Bugatti Chiron"],a:2},
+ {q:"SAHAB AZAN KO GAME KONSA PASAND HE?",o:["PUBG Mobile","Minecraft","Free Fire","GTA V"],a:2},
+ {q:"SAHAB AZAN KI KHUSHI KA DIN KAB AYE GA?",o:["JAB MAIN PAISE KAMAONGA","Jab main famous ho jaunga","Jab main duniya ghoomunga","Jab main nayi car lunga"],a:0},
+ {q:"MERI FAVOURITE CHEEZ KYA HE?",o:["Gaming Console","Smartphone","Smart TV","Laptop"],a:3},
+ {q:"MUJHE BIRYANI KONSI PASAND HE?",o:["Chicken Biryani","Beef Biryani","Sindhi Biryani","Mutton Biryani"],a:1},
+ {q:"SAHAB AZAN KI ZINDAGI KAB SE ACHI HUI?",o:["School change hone ke baad","Website banane ke baad","Laptop ke baad","Gaming shuru karne ke baad"],a:2},
+ {q:"SAHAB AZAN 5 MONTH KE BAAD KAB KHUSH HOTE HAIN?",o:["ANNA ADDA ANE KE BAAD","Naya laptop aane ke baad","Birthday aane ke baad","School ki chhutti hone ke baad"],a:0},
+ {q:"SAHAB AZAN KA SHOQ ABHI KYA HE?",o:["Cricket","Photography","Swimming","Bike chalane ka"],a:3},
+ {q:"HAMARE GHAR MAIN SAB SE PURANI CHEEZ KYA HE?",o:["Purana TV","Ghari","Almari","Table"],a:1},
+ {q:"BABA KO KAB GHUSSA ATA HE?",o:["TV band hone par","Shopping ke waqt","JAB BIRYANI KA BOLTE HAIN","Jab ghar late aate hain"],a:2},
+ {q:"MAMA KO KAB GHUSSA ATA HE?",o:["JAB CHUTTI KA NAAM LETE HAIN","Homework ke waqt","Khana khate waqt","TV dekhte waqt"],a:0},
+ {q:"SAHAB AZAN KO SARDIYON MAIN DRINK MAIN KYA PASAND HE?",o:["Sprite","Limca","Pepsi","Fanta"],a:1},
+ {q:"SAHAB AZAN KO GARMIYON MAIN KYA PASAND HE?",o:["Cricket","Shopping","SWIMMING POOL","Long drive"],a:2},
+ {q:"SAHAB AZAN KE BABA KESE HAIN?",o:["Serious","Funny","CUTE PRETTY","Quiet"],a:2},
+ {q:"SAHAB AZAN KI MAMA KESI HAIN?",o:["CUTE PRETTY","Funny","Serious","Quiet"],a:0},
+ {q:"HAMARI FAMILY MAIN KITNE MEMBERS HAIN?",o:["5","6","8","7"],a:3},
+ {q:"SAHAB AZAN KO MUHARRAM MAIN KIS CHEEZ KA SHOQ HE?",o:["Rings","LOCKET","Watches","Bracelet"],a:1},
+ {q:"SAHAB AZAN KESE HAIN?",o:["Funny","Smart","CUTE KHUBSURAT","Quiet"],a:2},
+ {q:"SAHAB AZAN KO FREE FIRE MAIN KYA KARNE KA SHOQ HE?",o:["Rank push","Custom room","Training","TOP UP"],a:3}
+];
+
+let current=0;
+let score=0;
+let answered=false;
+let moving=false;
+
+/* AUTOMATIC INTRO */
+function showIntroScene(number){
+ document.querySelectorAll(".introScene").forEach(scene=>{
+  scene.classList.remove("active");
+ });
+ const scene=document.getElementById("scene"+number);
+ if(scene)scene.classList.add("active");
+}
+
+function speakWelcome(){
+ if(!("speechSynthesis" in window))return;
+
+ window.speechSynthesis.cancel();
+
+ const message=new SpeechSynthesisUtterance(
+  "Sahab Azan ki website mein khush aamdeed"
+ );
+
+ message.lang="ur-PK";
+ message.rate=0.88;
+ message.pitch=0.9;
+ message.volume=1;
+
+ const voices=window.speechSynthesis.getVoices();
+ const urduVoice=voices.find(v=>
+  v.lang && v.lang.toLowerCase().startsWith("ur")
+ );
+
+ if(urduVoice){
+  message.voice=urduVoice;
+ }else{
+  message.lang="hi-IN";
+ }
+
+ window.speechSynthesis.speak(message);
+}
+
+function finishIntro(){
+ const intro=document.getElementById("introScreen");
+ const website=document.getElementById("mainWebsite");
+
+ intro.classList.add("hideIntro");
+
+ setTimeout(()=>{
+  intro.style.display="none";
+  website.classList.add("websiteVisible");
+
+  // AUTOMATICALLY OPEN QUESTION 1
+  document.getElementById("quizScreen").style.display="block";
+  loadQuestion();
+
+  // WELCOME VOICE
+  setTimeout(()=>{
+   speakWelcome();
+  },700);
+
+ },900);
+}
+
+function runIntro(){
+ showIntroScene(1);
+
+ setTimeout(()=>showIntroScene(2),1700);
+ setTimeout(()=>showIntroScene(3),3400);
+
+ setTimeout(()=>{
+  showIntroScene(4);
+  document.getElementById("countNumber").textContent="3";
+ },5100);
+
+ setTimeout(()=>{
+  document.getElementById("countNumber").textContent="2";
+ },5900);
+
+ setTimeout(()=>{
+  document.getElementById("countNumber").textContent="1";
+ },6700);
+
+ setTimeout(()=>showIntroScene(5),7500);
+ setTimeout(finishIntro,9300);
+}
+
+/* QUIZ FUNCTIONS */
+function loadQuestion(){
+ answered=false;
+ moving=false;
+ const q=questions[current];
+
+ document.getElementById("questionNo").textContent="QUESTION "+(current+1)+" / 20";
+ document.getElementById("scoreNow").textContent="SCORE: "+score;
+ document.getElementById("bar").style.width=(current/20*100)+"%";
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("feedback").className="";
+
+ const area=document.getElementById("options");
+ area.innerHTML="";
+
+ q.o.forEach((option,index)=>{
+  const btn=document.createElement("button");
+  btn.className="option optionEnter";
+  btn.style.animationDelay=(index*.12)+"s";
+  btn.textContent=String.fromCharCode(65+index)+". "+option;
+  btn.onclick=()=>chooseAnswer(index,btn);
+  area.appendChild(btn);
+ });
+
+ const stage=document.getElementById("questionStage");
+ stage.classList.remove("exit","enter");
+ void stage.offsetWidth;
+ stage.classList.add("enter");
+
+ const flash=document.getElementById("flash");
+ flash.classList.remove("burst");
+ void flash.offsetWidth;
+ flash.classList.add("burst");
+}
+
+function chooseAnswer(index,button){
+ if(answered || moving)return;
+ answered=true;
+
+ const q=questions[current];
+ const buttons=document.querySelectorAll(".option");
+
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.a)b.classList.add("correct");
+ });
+
+ const feedback=document.getElementById("feedback");
+
+ if(index===q.a){
+  score++;
+  feedback.textContent="✓ TRUE!";
+  feedback.className="trueAnim";
+ }else{
+  button.classList.add("wrong");
+  feedback.textContent="✕ FALSE!";
+  feedback.className="falseAnim";
+ }
+
+ document.getElementById("scoreNow").textContent="SCORE: "+score;
+
+ moving=true;
+
+ setTimeout(()=>{
+  const stage=document.getElementById("questionStage");
+  stage.classList.remove("enter");
+  void stage.offsetWidth;
+  stage.classList.add("exit");
+
+  setTimeout(()=>{
+   current++;
+   if(current<questions.length){
+    loadQuestion();
+   }else{
+    showResult();
+   }
+  },480);
+ },1500);
+}
+
+function showResult(){
+ document.getElementById("quizScreen").style.display="none";
+ document.getElementById("resultScreen").style.display="block";
+ document.getElementById("bar").style.width="100%";
+ document.getElementById("finalScore").textContent=score+" / 20";
+
+ let message="";
+ if(score===20){
+  message="PERFECT! Aap ne tamam jawab sahi diye! 👑";
+ }else if(score>=15){
+  message="EXCELLENT! Bohat zabardast! 🌟";
+ }else if(score>=10){
+  message="GREAT JOB! Achi koshish! 🎉";
+ }else{
+  message="QUIZ COMPLETE! Koshish jari rakhein! ⭐";
+ }
+ document.getElementById("resultMessage").textContent=message;
+}
+
+function showThanks(){
+ document.getElementById("resultScreen").style.display="none";
+ document.getElementById("thanksScreen").style.display="block";
+}
+
+/* START INTRO WHEN WEBSITE LOADS */
+window.addEventListener("load",()=>{
+ runIntro();
+});
+</script>
+
+</body>
+</html>
